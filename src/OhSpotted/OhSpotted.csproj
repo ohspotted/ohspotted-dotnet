@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>OhSpotted</AssemblyName>
+    <RootNamespace>OhSpotted</RootNamespace>
+    <PackageId>OhSpotted</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Title>OhSpotted .NET SDK</Title>
+    <Authors>OhSpotted</Authors>
+    <Company>OhSpotted</Company>
+    <Copyright>Copyright (c) 2026 OhSpotted</Copyright>
+    <Description>Official .NET SDK for the OhSpotted LinkedIn change tracking API.</Description>
+    <PackageTags>linkedin;change-tracking;monitoring;signals;api;sdk;ohspotted</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://www.ohspotted.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ohspotted/ohspotted-dotnet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Link="LICENSE" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OhSpotted.Tests" />
+  </ItemGroup>
+</Project>
