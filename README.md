@@ -39,7 +39,7 @@ Each method uses the HTTP verb of its endpoint. `GET` and `DELETE` send paramete
 ## Any endpoint
 
 ```csharp
-var response = await client.RequestAsync("GET", "/account");
+var response = await client.RequestAsync("GET", "/usage");
 ```
 
 ## Errors

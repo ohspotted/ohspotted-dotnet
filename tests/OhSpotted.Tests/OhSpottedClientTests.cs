@@ -177,7 +177,7 @@ public sealed class OhSpottedClientTests
     public async Task ApiError()
     {
         _handler.Responder = _ => Json(401, "{\"error\":\"Invalid API Key\"}");
-        var error = await Assert.ThrowsAsync<OhSpottedApiException>(() => _client.RequestAsync("GET", "/account"));
+        var error = await Assert.ThrowsAsync<OhSpottedApiException>(() => _client.RequestAsync("GET", "/usage"));
         Assert.Equal(401, error.StatusCode);
         Assert.Equal("Invalid API Key", error.Message);
         Assert.Equal("Invalid API Key", error.ResponseBody!.Value.GetProperty("error").GetString());
@@ -189,7 +189,7 @@ public sealed class OhSpottedClientTests
     {
         _handler.Responder = _ => new HttpResponseMessage(HttpStatusCode.BadGateway) { Content = new StringContent("Bad gateway") };
         var error = await Assert.ThrowsAsync<OhSpottedApiException>(
-            () => _client.RequestAsync("GET", "/account", null, new RequestOptions { MaxRetries = 0 }));
+            () => _client.RequestAsync("GET", "/usage", null, new RequestOptions { MaxRetries = 0 }));
         Assert.Equal(502, error.StatusCode);
         Assert.Equal("Bad gateway", Encoding.UTF8.GetString(error.RawResponse.Body));
     }
@@ -198,14 +198,14 @@ public sealed class OhSpottedClientTests
     public async Task TransportError()
     {
         _handler.Responder = _ => throw new HttpRequestException("network down");
-        await Assert.ThrowsAsync<OhSpottedTransportException>(() => _client.RequestAsync("GET", "/account"));
+        await Assert.ThrowsAsync<OhSpottedTransportException>(() => _client.RequestAsync("GET", "/usage"));
     }
 
     [Fact]
     public async Task DeserializesIntoTypes()
     {
         _handler.Responder = _ => Json(200, "{\"value\":42}");
-        var response = await _client.RequestAsync("GET", "/account");
+        var response = await _client.RequestAsync("GET", "/usage");
         Assert.Equal(42, response.Deserialize<Payload>()!.Value);
     }
 
@@ -230,7 +230,7 @@ public sealed class OhSpottedClientTests
             }
             return calls == 3 ? Json(503, "{}") : Json(200, "{}");
         };
-        var response = await _client.RequestAsync("GET", "/account");
+        var response = await _client.RequestAsync("GET", "/usage");
         Assert.True(response.IsJson);
         Assert.Equal(4, calls);
     }
@@ -246,18 +246,18 @@ public sealed class OhSpottedClientTests
             RetryDelay = TimeSpan.FromMilliseconds(1),
         });
         _handler.Responder = _ => Json(503, "{}");
-        await Assert.ThrowsAsync<OhSpottedApiException>(() => limited.RequestAsync("GET", "/account"));
+        await Assert.ThrowsAsync<OhSpottedApiException>(() => limited.RequestAsync("GET", "/usage"));
         Assert.Equal(3, _handler.Requests.Count);
         _handler.Responder = _ => Json(402, "{}");
-        await Assert.ThrowsAsync<OhSpottedApiException>(() => limited.RequestAsync("GET", "/account"));
+        await Assert.ThrowsAsync<OhSpottedApiException>(() => limited.RequestAsync("GET", "/usage"));
         Assert.Equal(4, _handler.Requests.Count);
         _handler.Responder = _ => Json(429, "{\"error\":{\"code\":\"rate_limited\",\"message\":\"Too many requests\"}}");
-        var limitedError = await Assert.ThrowsAsync<OhSpottedApiException>(() => limited.RequestAsync("GET", "/account"));
+        var limitedError = await Assert.ThrowsAsync<OhSpottedApiException>(() => limited.RequestAsync("GET", "/usage"));
         Assert.Equal("rate_limited", limitedError.ErrorCode);
         Assert.Equal(5, _handler.Requests.Count);
         _handler.Responder = _ => Json(500, "{}");
         await Assert.ThrowsAsync<OhSpottedApiException>(
-            () => limited.RequestAsync("GET", "/account", null, new RequestOptions { MaxRetries = 0 }));
+            () => limited.RequestAsync("GET", "/usage", null, new RequestOptions { MaxRetries = 0 }));
         Assert.Equal(6, _handler.Requests.Count);
     }
 
@@ -271,7 +271,7 @@ public sealed class OhSpottedClientTests
         _handler.Responder = _ => ++calls == 1 ? Json(401, JsonSerializer.Serialize(new { error = message })) : Json(200, "{}");
         try
         {
-            await _client.RequestAsync("GET", "/account");
+            await _client.RequestAsync("GET", "/usage");
         }
         catch (OhSpottedApiException)
         {
@@ -283,7 +283,7 @@ public sealed class OhSpottedClientTests
     public async Task ReadsNestedErrorMessage()
     {
         _handler.Responder = _ => Json(402, "{\"error\":{\"code\":\"no_credits\",\"message\":\"No credits left\"}}");
-        var error = await Assert.ThrowsAsync<OhSpottedApiException>(() => _client.RequestAsync("GET", "/account"));
+        var error = await Assert.ThrowsAsync<OhSpottedApiException>(() => _client.RequestAsync("GET", "/usage"));
         Assert.Equal("No credits left", error.ErrorMessage);
         Assert.Equal("no_credits", error.ErrorCode);
         _handler.Responder = _ => Json(200, "{}");

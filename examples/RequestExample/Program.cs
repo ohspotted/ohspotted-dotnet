@@ -3,7 +3,7 @@ using OhSpotted;
 using var client = new OhSpottedClient(); // reads OHSPOTTED_API_KEY
 try
 {
-    var response = await client.RequestAsync("GET", "/account");
+    var response = await client.RequestAsync("GET", "/usage");
     Console.WriteLine(response.Text);
 }
 catch (OhSpottedApiException exception)
