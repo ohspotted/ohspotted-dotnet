@@ -248,24 +248,13 @@ public sealed partial class OhSpottedClient : IDisposable
         else
         {
             var body = new Dictionary<string, object?>();
-            var queryPairs = new List<string>();
             foreach (var (name, value) in remaining)
             {
-                // The API reads wait from the query string on POST /products/{id}/check.
-                if (name == "wait" && path == "/products/{id}/check")
-                {
-                    queryPairs.Add(Uri.EscapeDataString(name) + "=" + Uri.EscapeDataString(WireString(name, value!)));
-                    continue;
-                }
                 if (value is double number && (double.IsNaN(number) || double.IsInfinity(number)))
                 {
                     throw new OhSpottedSerializationException($"The \"{name}\" parameter must be a finite number.", name);
                 }
                 body[name] = value;
-            }
-            if (queryPairs.Count > 0)
-            {
-                url.Append('?').Append(string.Join("&", queryPairs));
             }
             payload = JsonSerializer.SerializeToUtf8Bytes(body);
         }

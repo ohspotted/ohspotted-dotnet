@@ -96,23 +96,20 @@ public sealed class OhSpottedClientTests
     }
 
     [Fact]
-    public async Task WaitLocationDependsOnTheEndpoint()
+    public async Task PostSendsParametersInTheBody()
     {
-        await _client.RequestAsync("POST", "/products/{id}/check", new Dictionary<string, object?> { ["id"] = "p1", ["wait"] = true });
-        Assert.Equal("?wait=true", _handler.Requests[0].Request.RequestUri!.Query);
-        Assert.Equal("{}", _handler.Requests[0].Body);
-        await _client.RequestAsync("POST", "/products", new Dictionary<string, object?> { ["wait"] = true });
-        Assert.Equal("", _handler.Requests[1].Request.RequestUri!.Query);
-        Assert.Equal("{\"wait\":true}", _handler.Requests[1].Body);
+        await _client.RequestAsync("POST", "/targets", new Dictionary<string, object?> { ["url"] = "https://www.linkedin.com/company/linkedin" });
+        Assert.Equal("", _handler.Requests[0].Request.RequestUri!.Query);
+        Assert.Equal("{\"url\":\"https://www.linkedin.com/company/linkedin\"}", _handler.Requests[0].Body);
     }
 
     [Fact]
     public async Task PatchAndDelete()
     {
-        await _client.RequestAsync("PATCH", "/products/{id}", new Dictionary<string, object?> { ["id"] = "p1", ["paused"] = true });
+        await _client.RequestAsync("PATCH", "/targets/{id}", new Dictionary<string, object?> { ["id"] = "p1", ["paused"] = true });
         Assert.Equal("PATCH", _handler.Requests[0].Request.Method.Method);
         Assert.Equal("{\"paused\":true}", _handler.Requests[0].Body);
-        await _client.RequestAsync("DELETE", "/products/{id}", new Dictionary<string, object?> { ["id"] = "p1" });
+        await _client.RequestAsync("DELETE", "/targets/{id}", new Dictionary<string, object?> { ["id"] = "p1" });
         Assert.Equal("DELETE", _handler.Requests[1].Request.Method.Method);
         Assert.True(string.IsNullOrEmpty(_handler.Requests[1].Body));
     }
